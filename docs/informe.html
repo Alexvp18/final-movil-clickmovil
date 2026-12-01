@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ClickMóvil · Informe EFD · Desarrollo de Aplicaciones Móviles 1</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #0F172A; font-size: 11pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 30pt; margin: 0; color: #fff; }
+  h2 { font-size: 16pt; color: #0449C4; border-bottom: 3px solid #E8EFFD; padding-bottom: 4px; margin: 26px 0 10px; }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; color: #061A4A; }
+  p { margin: 6px 0; }
+  .portada { background: linear-gradient(135deg, #061A4A, #0449C4 60%, #1E6BFF); color: #fff; border-radius: 18px; padding: 40px 36px; margin-bottom: 18px; }
+  .portada img { background: #fff; border-radius: 16px; padding: 10px 16px; height: 90px; }
+  .portada .sub { font-size: 13pt; opacity: .9; margin-top: 6px; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin-top: 24px; font-size: 10.5pt; }
+  .meta b { display: block; font-size: 9pt; letter-spacing: .08em; opacity: .75; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; margin: 8px 0; }
+  th { background: #0449C4; color: #fff; text-align: left; padding: 7px 9px; }
+  td { padding: 7px 9px; border-bottom: 1px solid #E3E8F2; vertical-align: top; }
+  tr:nth-child(even) td { background: #F8FAFD; }
+  .ok { color: #16A34A; font-weight: 700; }
+  .pend { color: #D97706; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; }
+  .grid.dos { grid-template-columns: repeat(2, 1fr); }
+  figure { margin: 0; break-inside: avoid; background: #F4F6FB; border-radius: 12px; padding: 8px; text-align: center; }
+  figure img { width: 100%; border-radius: 8px; border: 1px solid #E3E8F2; }
+  figcaption { font-size: 9pt; color: #475569; margin-top: 5px; }
+  .nota { background: #FEF3C7; border-left: 4px solid #D97706; padding: 10px 12px; border-radius: 8px; font-size: 10pt; margin: 10px 0; }
+  .placeholder { border: 2px dashed #94A3B8; border-radius: 12px; height: 190px; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-weight: 600; text-align: center; padding: 16px; }
+  .salto { break-before: page; }
+  code { background: #E8EFFD; padding: 1px 5px; border-radius: 4px; font-size: 9.5pt; }
+  .arq { width: 100%; }
+  ul { margin: 6px 0 6px 18px; padding: 0; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <img src="../assets/logo.png" alt="ClickMóvil">
+  <h1>ClickMóvil</h1>
+  <div class="sub">Aplicación móvil de gestión de pedidos offline-first<br>React Native · SQLite · API REST · Firebase</div>
+  <div class="meta">
+    <div><b>Unidad didáctica</b>Desarrollo de Aplicaciones Móviles 1</div>
+    <div><b>Evaluación</b>EFD · Evaluación Final Definitiva</div>
+    <div><b>Integrantes</b>Vasquez Perez, Gabriel Alexander<br>Casanova Ito, Diego Andre<br>Puelles Centurion, Anthony Jesús</div>
+    <div><b>Institución</b>IDAT · Escuela de Tecnología<br><b style="margin-top:8px">Fecha</b>Diciembre 2026</div>
+  </div>
+</section>
+
+<h2>1. Descripción del caso</h2>
+<p>Un emprendimiento que vende productos (en nuestro caso, <b>celulares, tablets y accesorios</b>) creció gracias a las redes sociales. Hasta ahora gestiona los pedidos a mano, con mensajes de WhatsApp y hojas de cálculo. Eso le ha traído varios problemas:</p>
+<ul>
+  <li>Errores al registrar pedidos y pérdida de información.</li>
+  <li>Dificultad para hacer seguimiento al estado de cada venta.</li>
+  <li>Imposibilidad de trabajar sin conexión a internet.</li>
+  <li>Ningún control de acceso ni respaldo de las evidencias, como fotos de productos o comprobantes.</li>
+</ul>
+
+<h2>2. Solución propuesta</h2>
+<p><b>ClickMóvil</b> es una app <b>offline-first</b>: cada pedido se guarda primero en <b>SQLite</b> dentro del teléfono, así que el vendedor nunca depende de la conexión. Cuando hay internet, la app <b>sincroniza automáticamente</b> los pedidos con <b>Firebase Firestore</b>, sube los comprobantes a <b>Firebase Storage</b> y registra el pedido en una <b>API REST</b>. Solo pueden entrar usuarios autenticados con <b>Firebase Authentication</b>.</p>
+<table>
+  <tr><th>Requerimiento</th><th>Cómo se implementó</th></tr>
+  <tr><td>Autenticación</td><td>Login, registro, recuperación de contraseña y cierre de sesión con Firebase Auth. La sesión persiste con AsyncStorage y las rutas privadas usan <code>Stack.Protected</code>.</td></tr>
+  <tr><td>Gestión de pedidos</td><td>CRUD completo: cliente, celular, dirección, productos con cantidad y precio, estado, notas y comprobante. El historial es por usuario y se puede buscar y filtrar.</td></tr>
+  <tr><td>Persistencia local</td><td>expo-sqlite con las tablas <code>pedidos</code>, <code>productos_cache</code> y <code>usuarios_locales</code>. Los datos se recuperan al reiniciar la app.</td></tr>
+  <tr><td>Servicios REST</td><td><code>GET /products/category/*</code> trae el catálogo con imágenes y <code>POST /carts/add</code> registra el pedido al sincronizar. La app maneja timeout, carga, error y reintento.</td></tr>
+  <tr><td>Firebase</td><td>Auth (login y registro), Firestore (<code>usuarios/{uid}/pedidos/{id}</code>) y Storage (<code>comprobantes/{uid}/{id}.jpg</code>), con reglas de seguridad por usuario.</td></tr>
+  <tr><td>Sincronización</td><td>NetInfo detecta cuando vuelve la conexión y la app sube los pendientes. No se duplican pedidos porque el ID del documento es el UUID local y <code>setDoc</code> es idempotente.</td></tr>
+  <tr><td>Interfaz y navegación</td><td>Expo Router con pestañas (Catálogo, Pedidos, Perfil) y un stack para Detalle y Crear/Editar. El diseño es consistente, con toasts, loaders y alertas.</td></tr>
+  <tr><td>Distribución</td><td>Con EAS Build, el perfil <code>preview</code> genera un APK firmado y el perfil <code>production</code> un AAB para Play Store.</td></tr>
+</table>
+
+<h2 class="salto">3. Diagrama de arquitectura</h2>
+<svg class="arq" viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  </defs>
+  <!-- Capa presentación -->
+  <rect x="20" y="10" width="720" height="120" rx="14" fill="#E8EFFD" stroke="#0449C4"/>
+  <text x="36" y="34" font-weight="700" fill="#0449C4" font-size="13">PRESENTACIÓN · Expo Router + componentes reutilizables</text>
+  <g font-size="11.5" fill="#0F172A">
+    <rect x="36" y="46" width="100" height="30" rx="8" fill="#fff"/><text x="86" y="65" text-anchor="middle">Login/Registro</text>
+    <rect x="146" y="46" width="90" height="30" rx="8" fill="#fff"/><text x="191" y="65" text-anchor="middle">Catálogo</text>
+    <rect x="246" y="46" width="90" height="30" rx="8" fill="#fff"/><text x="291" y="65" text-anchor="middle">Pedidos</text>
+    <rect x="346" y="46" width="90" height="30" rx="8" fill="#fff"/><text x="391" y="65" text-anchor="middle">Detalle</text>
+    <rect x="446" y="46" width="110" height="30" rx="8" fill="#fff"/><text x="501" y="65" text-anchor="middle">Crear / Editar</text>
+    <rect x="566" y="46" width="90" height="30" rx="8" fill="#fff"/><text x="611" y="65" text-anchor="middle">Perfil</text>
+    <rect x="36" y="88" width="620" height="30" rx="8" fill="#0449C4"/><text x="346" y="107" text-anchor="middle" fill="#fff">Contextos y hooks: AuthContext · SyncContext · ProductosContext · ToastContext · usePedidos</text>
+  </g>
+  <!-- Capa servicios -->
+  <rect x="20" y="160" width="350" height="140" rx="14" fill="#fff" stroke="#94A3B8"/>
+  <text x="36" y="184" font-weight="700" fill="#061A4A" font-size="13">SERVICIOS (src/services)</text>
+  <g font-size="11.5"><text x="40" y="210">• authService → Firebase Authentication</text><text x="40" y="232">• syncService → Firestore + API REST</text><text x="40" y="254">• storageService → Firebase Storage</text><text x="40" y="276">• NetInfo: detecta cuando vuelve internet</text></g>
+  <!-- Capa datos -->
+  <rect x="390" y="160" width="350" height="140" rx="14" fill="#fff" stroke="#94A3B8"/>
+  <text x="406" y="184" font-weight="700" fill="#061A4A" font-size="13">DATOS (src/data)</text>
+  <g font-size="11.5"><text x="410" y="210">• pedidosRepository (CRUD + estado de sync)</text><text x="410" y="232">• productosApi · pedidosApi (fetch + timeout)</text><text x="410" y="254">• database.ts → SQLite clickmovil.db</text><text x="410" y="276">• productos_cache para uso offline</text></g>
+  <!-- Externos -->
+  <rect x="20" y="340" width="170" height="110" rx="14" fill="#FFF1E6" stroke="#FF7A1A"/>
+  <text x="105" y="366" text-anchor="middle" font-weight="700" fill="#C2410C">Firebase</text>
+  <g font-size="11" text-anchor="middle"><text x="105" y="390">Authentication</text><text x="105" y="410">Firestore</text><text x="105" y="430">Storage</text></g>
+  <rect x="210" y="340" width="170" height="110" rx="14" fill="#E0F2FE" stroke="#0284C7"/>
+  <text x="295" y="366" text-anchor="middle" font-weight="700" fill="#0369A1">API REST</text>
+  <g font-size="11" text-anchor="middle"><text x="295" y="390">dummyjson.com</text><text x="295" y="410">GET productos</text><text x="295" y="430">POST pedidos</text></g>
+  <rect x="470" y="340" width="270" height="110" rx="14" fill="#DCFCE7" stroke="#16A34A"/>
+  <text x="605" y="366" text-anchor="middle" font-weight="700" fill="#15803D">SQLite (en el teléfono)</text>
+  <g font-size="11" text-anchor="middle"><text x="605" y="390">pedidos (sync_status: pendiente/</text><text x="605" y="408">sincronizado/error)</text><text x="605" y="428">productos_cache · usuarios_locales</text></g>
+  <!-- Flechas -->
+  <line x1="195" y1="130" x2="195" y2="158" stroke="#475569" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="565" y1="130" x2="565" y2="158" stroke="#475569" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="370" y1="230" x2="388" y2="230" stroke="#475569" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="105" y1="300" x2="105" y2="338" stroke="#475569" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="295" y1="300" x2="295" y2="338" stroke="#475569" stroke-width="2" marker-end="url(#f)"/>
+  <line x1="605" y1="300" x2="605" y2="338" stroke="#475569" stroke-width="2" marker-end="url(#f)"/>
+</svg>
+<h3>Flujo de sincronización</h3>
+<ol>
+  <li>El vendedor crea o edita un pedido y este se guarda en SQLite con <code>sync_status = 'pendiente'</code>. Funciona aunque no haya internet.</li>
+  <li>NetInfo detecta conexión, ya sea al iniciar sesión, al volver internet o al guardar un cambio.</li>
+  <li>Si hay un comprobante, se sube a Storage. Luego el pedido se guarda en Firestore con <code>setDoc(id = UUID)</code> (sin duplicados) y se hace un <code>POST</code> a la API REST.</li>
+  <li>El pedido se marca como <code>sincronizado</code> solo si no cambió durante la subida (se compara <code>updated_at</code>). Así no se pierden ediciones hechas mientras sincronizaba.</li>
+  <li>Al final se descarga el historial del usuario desde Firestore, lo que permite usar la misma cuenta en varios dispositivos.</li>
+</ol>
+
+<h2 class="salto">4. Capturas · Autenticación</h2>
+<div class="grid">
+  <figure><img src="capturas/01-login.jpg"><figcaption>Login con validación de correo y contraseña, recuperación de contraseña y enlace a Registro.</figcaption></figure>
+  <figure><img src="capturas/02-catalogo-api.jpg"><figcaption>Acceso concedido: Catálogo consumido de la API REST con imágenes reales.</figcaption></figure>
+  <figure><img src="capturas/10-perfil-sync.jpg"><figcaption>Perfil: estado de conexión, Firebase, pendientes y botón Cerrar sesión.</figcaption></figure>
+</div>
+
+<h2>5. Capturas · CRUD de pedidos</h2>
+<div class="grid">
+  <figure><img src="capturas/03-nuevo-pedido.jpg"><figcaption><b>Create:</b> formulario de nuevo pedido con el producto ya agregado desde el catálogo.</figcaption></figure>
+  <figure><img src="capturas/04-validaciones.jpg"><figcaption>Validaciones visibles: campos en rojo y toast de error.</figcaption></figure>
+  <figure><img src="capturas/05-selector-productos.jpg"><figcaption>Selector de productos de la API con búsqueda.</figcaption></figure>
+  <figure><img src="capturas/06-detalle-pedido.jpg"><figcaption><b>Read:</b> detalle del pedido con total, estado, cliente y productos.</figcaption></figure>
+  <figure><img src="capturas/08-pedido-editado.jpg"><figcaption><b>Update:</b> pedido editado (nombre) y estado cambiado a «En proceso».</figcaption></figure>
+  <figure><img src="capturas/07-listado-pedidos.jpg"><figcaption>Listado o historial con filtros por estado e indicador de sincronización.</figcaption></figure>
+</div>
+<div class="grid" style="margin-top:14px">
+  <figure><img src="capturas/09-pedido-eliminado.jpg"><figcaption><b>Delete:</b> confirmación y toast «Pedido eliminado».</figcaption></figure>
+</div>
+
+<h2 class="salto">6. Capturas · Sincronización (Firebase)</h2>
+<p>Proyecto Firebase <code>clickmovil-a2831</code> (plan Spark): Authentication con correo y contraseña, Firestore en <code>nam5</code> con reglas por usuario. Al registrar un pedido con conexión, la app lo sube a Firestore en segundos y lo marca como «En la nube».</p>
+<div class="grid dos">
+  <figure><img src="capturas/11-pedido-en-la-nube.jpg"><figcaption>Pedido registrado por un usuario de Firebase Auth y sincronizado: estado «En la nube».</figcaption></figure>
+  <figure><img src="capturas/12-firestore-consola.jpg"><figcaption>El mismo pedido en la consola de Firestore: <code>usuarios/{uid}/pedidos/{id}</code>. El ID es el UUID local, así que no hay duplicados.</figcaption></figure>
+</div>
+<div class="nota">Agrega la captura del modo offline: pon el celular en modo avión, crea un pedido (aparece el aviso «Sin conexión · trabajando offline») y luego vuelve a conectarte (el pedido pasa a «En la nube»).</div>
+<div class="grid dos">
+  <div class="placeholder">Celular en modo avión → banner «Sin conexión · trabajando offline»</div>
+  <div class="placeholder">Consola de Firebase → Authentication → pestaña Usuarios</div>
+</div>
+<p style="font-size:10pt;color:#475569">Firebase Storage requiere el plan de pago Blaze. Por eso, en esta versión los comprobantes se guardan en el teléfono. El código de subida a Storage ya está implementado y se activa solo con completar <code>EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET</code>.</p>
+
+<h2>7. Evidencia de instalación en dispositivo o emulador</h2>
+<div class="nota">Genera el APK con <code>npx eas-cli@latest build -p android --profile preview</code>, instálalo y agrega aquí las capturas.</div>
+<div class="grid dos">
+  <div class="placeholder">Captura de EAS Build con el APK generado (enlace / QR)</div>
+  <div class="placeholder">Foto o captura del ícono de ClickMóvil instalado en el celular o emulador</div>
+</div>
+
+<h2>8. Repositorio y ejecución</h2>
+<p>El README del repositorio documenta la configuración del entorno, las variables de entorno de Firebase (<code>.env.example</code>), cómo ejecutar la app (<code>npx expo start</code>) y cómo generar el APK con EAS Build. También incluye los archivos <code>firestore.rules</code> y <code>storage.rules</code> con las reglas de seguridad.</p>
+<p><b>Repositorio GitHub:</b> ______________________________________________</p>
+
+</body>
+</html>
